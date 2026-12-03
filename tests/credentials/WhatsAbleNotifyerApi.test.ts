@@ -17,7 +17,7 @@ describe('WhatsAbleNotifyerApi Credentials', () => {
 	});
 
 	test('should have the correct documentation URL', () => {
-		expect(credentials.documentationUrl).toBe('https://docs.whatsable.app/n8n-overview');
+		expect(credentials.documentationUrl).toBe('https://docs.whatsable.app/integration/n8n');
 	});
 
 	test('should have required properties', () => {
@@ -36,7 +36,7 @@ describe('WhatsAbleNotifyerApi Credentials', () => {
 		expect(webhookProperty.type).toBe('string');
 		expect(webhookProperty.displayName).toBe('Webhook URL');
 		expect(webhookProperty.required).toBe(true);
-		expect(webhookProperty.description).toBe('Enter your webhook URL for testing. In production, this will be automatically determined.');
+		expect(webhookProperty.description).toBe('Paste the Production URL from your WhatsAble Trigger node (its Webhook URLs section). Saving this credential registers the URL in Whatsable, where it appears under Settings → Webhooks.');
 	});
 
 	test('should have correct authentication method', () => {

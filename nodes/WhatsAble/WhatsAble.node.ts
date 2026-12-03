@@ -437,21 +437,6 @@ export class WhatsAble implements INodeType {
 				default: '',
 			},
 			{
-				displayName: 'Preview URL',
-				name: 'documentPreviewUrl',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['sendMessage'],
-						operation: ['sendWhatsAppMessage', 'scheduleWhatsAppMessage'],
-						productOperation: ['sendNonTemplateMessage'],
-						messageType: ['document'],
-					},
-				},
-				description: 'Whether to enable URL preview for document',
-			},
-			{
 				displayName: 'Image URL',
 				name: 'imageUrl',
 				type: 'string',
@@ -481,21 +466,6 @@ export class WhatsAble implements INodeType {
 				},
 				description: 'Optional caption for the image',
 				default: '',
-			},
-			{
-				displayName: 'Preview URL',
-				name: 'previewUrl',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['sendMessage'],
-						operation: ['sendWhatsAppMessage', 'scheduleWhatsAppMessage'],
-						productOperation: ['sendNonTemplateMessage'],
-						messageType: ['image'],
-					},
-				},
-				description: 'Whether to enable URL preview for image',
 			},
 			{
 				displayName: 'Video URL',
@@ -529,21 +499,6 @@ export class WhatsAble implements INodeType {
 				default: '',
 			},
 			{
-				displayName: 'Preview URL',
-				name: 'videoPreviewUrl',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['sendMessage'],
-						operation: ['sendWhatsAppMessage', 'scheduleWhatsAppMessage'],
-						productOperation: ['sendNonTemplateMessage'],
-						messageType: ['video'],
-					},
-				},
-				description: 'Whether to enable URL preview for video',
-			},
-			{
 				displayName: 'Audio URL',
 				name: 'audioUrl',
 				type: 'string',
@@ -558,21 +513,6 @@ export class WhatsAble implements INodeType {
 				},
 				description: 'URL of the audio to send',
 				default: '',
-			},
-			{
-				displayName: 'Preview URL',
-				name: 'audioPreviewUrl',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['sendMessage'],
-						operation: ['sendWhatsAppMessage', 'scheduleWhatsAppMessage'],
-						productOperation: ['sendNonTemplateMessage'],
-						messageType: ['audio'],
-					},
-				},
-				description: 'Whether to enable URL preview for audio',
 			},
 			{
 				displayName: 'Message Content',
@@ -730,11 +670,20 @@ export class WhatsAble implements INodeType {
 				default: '',
 				// eslint-disable-next-line n8n-nodes-base/node-param-options-type-unsorted-items
 				options: [
-					{ name: '', value: '' },
+					{
+						name: 'No Reply Condition',
+						value: '',
+						description: 'Send the scheduled message at the schedule time whether or not the recipient replied',
+					},
 					{
 						name: 'Recipient Did Not Reply After My Last Message',
 						value: 'never',
 						description: 'Send the scheduled message at the schedule time only if the recipient has not replied since my most recent message',
+					},
+					{
+						name: 'Recipient Never Replied to Any of My Messages',
+						value: 'never-replied',
+						description: 'Send the scheduled message at the schedule time only if the recipient has never replied to any of my messages',
 					},
 					{
 						name: 'Recipient Did Not Reply Within 20 Minutes After My Last Message',
@@ -776,11 +725,6 @@ export class WhatsAble implements INodeType {
 						value: '72h',
 						description: 'Send the scheduled message at the schedule time only if the recipient did not reply within 72 hours after my last message',
 					},
-					{
-						name: 'Recipient Never Replied to Any of My Messages',
-						value: 'never-replied',
-						description: 'Send the scheduled message at the schedule time only if the recipient has never replied to any of my messages',
-					},
 				],
 				displayOptions: {
 					show: {
@@ -789,7 +733,7 @@ export class WhatsAble implements INodeType {
 						productOperation: ['sendNotifyerTemplate', 'sendNonTemplateMessage'],
 					},
 				},
-				description: 'Optional: add to the request only when a value is selected',
+				description: 'Checked when the message is due to send, not when it is scheduled. If the condition fails, the message is not sent.',
 			},
 			{
 				displayName: 'Label Status : Include or Exclude',
@@ -797,9 +741,9 @@ export class WhatsAble implements INodeType {
 				type: 'options',
 				default: '',
 				options: [
-					{ name: '', value: '' },
-					{ name: 'Include', value: 'include' },
-					{ name: 'Does Not Include', value: 'not' },
+					{ name: 'No Label Condition', value: '' },
+					{ name: 'Include (Contact Has Any of the Labels)', value: 'include' },
+					{ name: 'Does Not Include (Contact Has None of the Labels)', value: 'not' },
 				],
 				displayOptions: {
 					show: {
@@ -1047,7 +991,13 @@ export class WhatsAble implements INodeType {
 						for (const template of response) {
 							returnData.push({
 								name: template.name || template.id,
-								description: template.type ? `Type: ${template.type}, Language: ${template.language || 'Unknown'}, Variables: ${template.variable_counts || 0}` : '',
+								description: [
+									template.category ? `Category: ${template.category}` : '',
+									template.language ? `Language: ${template.language}` : '',
+									`Variables: ${template.variable_counts || 0}`,
+								]
+									.filter(Boolean)
+									.join(', '),
 								value: JSON.stringify({
 									template_id: template.template_id || template.id,
 									variable_counts: template.variable_counts || 0,
