@@ -9,7 +9,7 @@ import { BASE_DOMAIN } from '../shared/constants';
 export class WhatsAbleNotifierApi implements ICredentialType {
     name = 'whatsAbleNotifierApi';
     displayName = 'WhatsAble Notifier Trigger API';
-    documentationUrl = 'https://docs.whatsable.app/n8n-overview';
+    documentationUrl = 'https://docs.whatsable.app/integration/n8n';
     
     // Properties shown in the credentials dialog
     properties: INodeProperties[] = [
@@ -28,7 +28,7 @@ export class WhatsAbleNotifierApi implements ICredentialType {
             type: 'string',
             default: '',
             required: true,
-            description: 'Enter your webhook URL for testing. In production, this will be automatically determined.',
+            description: 'Paste the Production URL from your WhatsAble Trigger node (its Webhook URLs section). Saving this credential registers the URL with the old product this API key belongs to.',
         }
     ];
 
